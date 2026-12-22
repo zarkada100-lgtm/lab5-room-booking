@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Учебная система бронирования помещений организации">
+  <title>Бронирование помещений</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="На главную страницу">
+      <span class="brand-mark" aria-hidden="true">Б</span>
+      <span class="brand-copy">
+        <strong>Помещения</strong>
+        <small>система бронирования</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Основная навигация">
+      <button class="nav-link is-active" type="button" data-view="bookings">Заявки</button>
+      <button class="nav-link" type="button" data-view="rooms">Помещения</button>
+    </nav>
+
+    <div class="user-chip">
+      <span class="user-avatar">ИП</span>
+      <span class="user-name">Иван Петров</span>
+    </div>
+  </header>
+
+  <main class="page-shell" id="top">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">ВНУТРЕННИЙ СЕРВИС ОРГАНИЗАЦИИ</p>
+        <h1>Бронирование помещений</h1>
+        <p class="heading-note">Здесь можно посмотреть заявки и отправить запрос на нужное помещение.</p>
+      </div>
+      <div class="heading-date" id="today-label">Рабочее пространство</div>
+    </section>
+
+    <section class="stats-grid" aria-label="Краткая информация">
+      <article class="stat-card">
+        <span class="stat-label">Всего помещений</span>
+        <strong class="stat-value" id="stat-rooms">—</strong>
+        <span class="stat-caption">в справочнике</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">На рассмотрении</span>
+        <strong class="stat-value" id="stat-pending">—</strong>
+        <span class="stat-caption">ожидают решения</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Подтверждено</span>
+        <strong class="stat-value" id="stat-approved">—</strong>
+        <span class="stat-caption">активные бронирования</span>
+      </article>
+    </section>
+
+    <div class="notice" id="page-message" role="status" aria-live="polite" hidden></div>
+
+    <section class="view is-visible" id="bookings-view" aria-labelledby="bookings-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">РАБОТА С ЗАЯВКАМИ</p>
+          <h2 id="bookings-title">Заявки на бронирование</h2>
+        </div>
+        <button class="button button-secondary" id="reload-button" type="button">
+          <span aria-hidden="true">↻</span> Обновить список
+        </button>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="panel requests-panel" aria-label="Список заявок">
+          <div class="panel-heading panel-heading-wrap">
+            <div>
+              <h3>Текущие заявки</h3>
+              <p class="muted" id="results-caption">Список загружается с учебного API</p>
+            </div>
+            <span class="counter-pill" id="booking-counter">0 заявок</span>
+          </div>
+
+          <div class="filters-row">
+            <label class="search-field">
+              <span class="sr-only">Поиск по заявкам</span>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" placeholder="Поиск по помещению или мероприятию" autocomplete="off">
+            </label>
+            <label class="filter-field">
+              <span class="sr-only">Фильтр по статусу</span>
+              <select id="status-filter">
+                <option value="">Все статусы</option>
+                <option value="pending">На рассмотрении</option>
+                <option value="approved">Подтверждена</option>
+                <option value="rejected">Отклонена</option>
+                <option value="cancelled">Отменена</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap" id="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Помещение / мероприятие</th>
+                  <th>Дата и время</th>
+                  <th>Участники</th>
+                  <th>Статус</th>
+                  <th class="actions-heading">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="booking-body">
+                <tr><td colspan="5" class="loading-cell">Загрузка заявок…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <strong>Заявки не найдены</strong>
+            <p>Попробуйте изменить фильтр или поисковый запрос.</p>
+          </div>
+        </section>
+
+        <aside class="panel form-panel" aria-labelledby="form-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">НОВЫЙ ЗАПРОС</p>
+              <h3 id="form-title">Создать заявку</h3>
+            </div>
+            <span class="form-icon" aria-hidden="true">＋</span>
+          </div>
+          <p class="form-intro">Заполните основные данные. После отправки заявка появится в общем списке со статусом «На рассмотрении».</p>
+
+          <form id="booking-form" novalidate>
+            <div class="form-field">
+              <label for="room-select">Помещение <span class="required">*</span></label>
+              <select id="room-select" name="roomId" required>
+                <option value="">Загрузка помещений…</option>
+              </select>
+              <small class="field-error" id="room-error"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="booking-date">Дата мероприятия <span class="required">*</span></label>
+              <input id="booking-date" name="date" type="date" required>
+              <small class="field-error" id="date-error"></small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="start-time">Начало <span class="required">*</span></label>
+                <input id="start-time" name="startTime" type="time" value="10:00" required>
+              </div>
+              <div class="form-field">
+                <label for="end-time">Окончание <span class="required">*</span></label>
+                <input id="end-time" name="endTime" type="time" value="11:00" required>
+              </div>
+            </div>
+            <small class="field-error" id="time-error"></small>
+
+            <div class="form-field">
+              <label for="participants">Количество участников <span class="required">*</span></label>
+              <input id="participants" name="participants" type="number" min="1" max="100" value="6" required>
+              <small class="field-hint" id="capacity-hint">Укажите количество человек.</small>
+              <small class="field-error" id="participants-error"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="purpose">Цель мероприятия <span class="required">*</span></label>
+              <input id="purpose" name="purpose" type="text" minlength="3" maxlength="100" placeholder="Например, совещание отдела" required>
+              <small class="field-error" id="purpose-error"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="comment">Комментарий</label>
+              <textarea id="comment" name="comment" rows="2" maxlength="300" placeholder="Дополнительная информация (необязательно)"></textarea>
+            </div>
+
+            <button class="button button-primary button-full" id="submit-button" type="submit">Отправить заявку <span aria-hidden="true">→</span></button>
+            <p class="form-footnote">Поля со звёздочкой обязательны для заполнения.</p>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="rooms-view" aria-labelledby="rooms-title" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">СПРАВОЧНИК</p>
+          <h2 id="rooms-title">Помещения организации</h2>
+        </div>
+        <span class="counter-pill" id="rooms-counter">0 помещений</span>
+      </div>
+      <div class="rooms-grid" id="rooms-grid">
+        <p class="loading-cell">Загрузка помещений…</p>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Учебный проект · Вариант 19</span>
+      <span>Данные хранятся в mock API и сбрасываются после обновления страницы.</span>
+    </footer>
+  </main>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
