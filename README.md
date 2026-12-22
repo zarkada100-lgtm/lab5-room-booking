@@ -31,7 +31,7 @@ lab5/
  │       ├── mock-api.js  
  │       └── app.js  
  ├── images/  
- │   └── README.md  
+ │   └── main screen.png  
  └── docs/  
      ├── api.md  
      └── test-results.md  
